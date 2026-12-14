@@ -16,14 +16,19 @@
     "./queries/products": "./src/queries/products.ts",
     "./context/product": "./src/context/product.ts",
     "./queries/athletes": "./src/queries/athletes.ts",
-    "./types/athletes": "./src/types/athletes.ts"
+    "./types/athletes": "./src/types/athletes.ts",
+    "./queries/academic-terms": "./src/queries/academic-terms.ts",
+    "./types/academic-terms": "./src/types/academic-terms.ts",
+    "./queries/team-term-settings": "./src/queries/team-term-settings.ts",
+    "./types/team-term-settings": "./src/types/team-term-settings.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
     "@supabase/ssr": "latest",
-    "@supabase/supabase-js": "latest"
+    "@supabase/supabase-js": "latest",
+    "server-only": "^0.0.1"
   },
   "peerDependencies": {
     "next": ">=15.0.0"

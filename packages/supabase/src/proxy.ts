@@ -1,59 +1,56 @@
 import { createServerClient } from "@supabase/ssr";
-import { NextResponse, type NextRequest } from "next/server";
+import {
+  NextResponse,
+  type NextRequest,
+} from "next/server";
+
 import type { Database } from "./database.types";
 
-export async function updateSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({
+export async function updateSession(
+  request: NextRequest
+) {
+  let response = NextResponse.next({
     request,
   });
 
-  const supabaseUrl =
-    process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabase =
+    createServerClient<Database, "core">(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+      {
+        db: {
+          schema: "core",
+        },
 
-  const supabaseKey =
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+        cookies: {
+          getAll() {
+            return request.cookies.getAll();
+          },
 
-  if (!supabaseUrl || !supabaseKey) {
-    throw new Error(
-      "Missing Supabase environment variables."
+          setAll(cookiesToSet) {
+            cookiesToSet.forEach(
+              ({ name, value }) => {
+                request.cookies.set(name, value);
+              }
+            );
+
+            response = NextResponse.next({
+              request,
+            });
+
+            cookiesToSet.forEach(
+              ({ name, value, options }) => {
+                response.cookies.set(
+                  name,
+                  value,
+                  options
+                );
+              }
+            );
+          },
+        },
+      }
     );
-  }
-
-  const supabase = createServerClient<Database>(
-    supabaseUrl,
-    supabaseKey,
-    {
-      db: {
-        schema: "core",
-      },
-
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => {
-            request.cookies.set(name, value);
-          });
-
-          supabaseResponse = NextResponse.next({
-            request,
-          });
-
-          cookiesToSet.forEach(
-            ({ name, value, options }) => {
-              supabaseResponse.cookies.set(
-                name,
-                value,
-                options
-              );
-            }
-          );
-        },
-      },
-    }
-  );
 
   const {
     data: { user },
@@ -61,6 +58,6 @@ export async function updateSession(request: NextRequest) {
 
   return {
     user,
-    response: supabaseResponse,
+    response,
   };
 }

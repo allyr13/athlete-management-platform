@@ -12,6 +12,7 @@ import {
   Layers,
   Settings,
   X,
+  CalendarRange,
 } from "lucide-react";
 
 import type {
@@ -55,6 +56,12 @@ const workspaceNavigation = [
     name: "Roster",
     href: "/roster",
     icon: Users,
+    enabled: true,
+  },
+  {
+    label: "Academic Terms",
+    href: "/academic-terms",
+    icon: CalendarRange,
     enabled: true,
   },
   {

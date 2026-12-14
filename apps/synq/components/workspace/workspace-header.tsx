@@ -42,6 +42,7 @@ const pageTitles: Record<string, string> = {
   "/practice-groups": "Practice groups",
   "/schedule": "Schedule",
   "/settings": "Settings",
+  "/academic-terms": "Academic Terms",
 };
 
 function getPageTitle(pathname: string): string {

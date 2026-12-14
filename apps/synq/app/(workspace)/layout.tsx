@@ -17,6 +17,14 @@ import {
   WorkspaceHeader,
 } from "../../components/workspace/workspace-header";
 
+import {
+  getSynQWorkingAcademicTerm,
+} from "../../lib/working-academic-term";
+
+import {
+  WorkspaceWorkingTerm,
+} from "../../components/workspace/workspace-working-term";
+
 type WorkspaceLayoutProps = {
   children: ReactNode;
 };
@@ -35,6 +43,8 @@ export default async function WorkspaceLayout({
     role,
     permissions,
   } = await requireSynQWorkspace();
+
+  const workingTermContext = await getSynQWorkingAcademicTerm();
 
   const {
     data: profile,
@@ -93,6 +103,17 @@ export default async function WorkspaceLayout({
               activeOrganization.name
             }
             navigation={navigation}
+          />
+
+          <WorkspaceWorkingTerm
+            workingTerm={
+                workingTermContext.workingTerm
+            }
+            canManage={
+                workingTermContext.permissions.canSelect ||
+                workingTermContext.permissions.canChange ||
+                workingTermContext.permissions.canClear
+            }
           />
 
           <div className="min-w-0 flex-1">

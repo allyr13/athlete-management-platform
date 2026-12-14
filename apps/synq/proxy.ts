@@ -7,12 +7,14 @@ import {
   updateSession,
 } from "@repo/supabase/proxy";
 
-const protectedRoutes = [
+
+const PROTECTED_ROUTES = [
   "/dashboard",
   "/onboarding",
   "/organizations",
   "/teams",
   "/roster",
+  "/academic-terms",
   "/class-schedules",
   "/availability",
   "/practice-groups",
@@ -21,44 +23,73 @@ const protectedRoutes = [
   "/access",
 ];
 
+
+function isProtectedRoute(
+  pathname: string
+): boolean {
+  return PROTECTED_ROUTES.some(
+    (route) =>
+      pathname === route ||
+      pathname.startsWith(`${route}/`)
+  );
+}
+
+
 export async function proxy(
   request: NextRequest
 ) {
-  const { user, response } =
-    await updateSession(request);
+  const {
+    user,
+    response,
+  } = await updateSession(request);
 
-  const pathname = request.nextUrl.pathname;
+  const pathname =
+    request.nextUrl.pathname;
 
-  const isProtectedRoute =
-    protectedRoutes.some(
-      (route) =>
-        pathname === route ||
-        pathname.startsWith(`${route}/`)
-    );
 
-  if (isProtectedRoute && !user) {
-    const redirectUrl = request.nextUrl.clone();
+  if (
+    !user &&
+    isProtectedRoute(pathname)
+  ) {
+    const url =
+      request.nextUrl.clone();
 
-    redirectUrl.pathname = "/login";
-    redirectUrl.search = "";
+    url.pathname = "/login";
+    url.search = "";
 
     const redirectResponse =
-      NextResponse.redirect(redirectUrl);
+      NextResponse.redirect(url);
 
-    response.cookies.getAll().forEach(
-      (cookie) => {
+
+    // Preserve refreshed Supabase session cookies.
+
+    response.cookies
+      .getAll()
+      .forEach((cookie) => {
         redirectResponse.cookies.set(cookie);
-      }
-    );
+      });
 
     return redirectResponse;
   }
 
+
   return response;
 }
 
+
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/dashboard/:path*",
+    "/onboarding/:path*",
+    "/organizations/:path*",
+    "/teams/:path*",
+    "/roster/:path*",
+    "/academic-terms/:path*",
+    "/class-schedules/:path*",
+    "/availability/:path*",
+    "/practice-groups/:path*",
+    "/schedule/:path*",
+    "/settings/:path*",
+    "/access/:path*",
   ],
 };

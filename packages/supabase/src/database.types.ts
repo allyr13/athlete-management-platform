@@ -846,6 +846,139 @@ export type Database = {
       [_ in never]: never
     }
   }
+  synq: {
+    Tables: {
+      academic_terms: {
+        Row: {
+          created_at: string
+          description: string | null
+          end_date: string
+          id: string
+          is_archived: boolean
+          name: string
+          organization_id: string
+          start_date: string
+          term_type: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string | null
+          end_date: string
+          id?: string
+          is_archived?: boolean
+          name: string
+          organization_id: string
+          start_date: string
+          term_type: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          end_date?: string
+          id?: string
+          is_archived?: boolean
+          name?: string
+          organization_id?: string
+          start_date?: string
+          term_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      team_term_settings: {
+        Row: {
+          academic_term_id: string | null
+          created_at: string
+          organization_id: string
+          selected_by: string | null
+          team_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          academic_term_id?: string | null
+          created_at?: string
+          organization_id: string
+          selected_by?: string | null
+          team_id: string
+          updated_at?: string
+        }
+        Update: {
+          academic_term_id?: string | null
+          created_at?: string
+          organization_id?: string
+          selected_by?: string | null
+          team_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_term_settings_academic_term_fk"
+            columns: ["academic_term_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "academic_terms"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      can_access_organization: {
+        Args: { p_organization_id: string }
+        Returns: boolean
+      }
+      can_manage_academic_terms: {
+        Args: { p_organization_id: string }
+        Returns: boolean
+      }
+      can_manage_team_term_settings: {
+        Args: { p_team_id: string }
+        Returns: boolean
+      }
+      create_academic_term: {
+        Args: {
+          p_description?: string
+          p_end_date: string
+          p_name: string
+          p_organization_id: string
+          p_start_date: string
+          p_term_type: string
+        }
+        Returns: string
+      }
+      set_academic_term_archived: {
+        Args: { p_is_archived: boolean; p_term_id: string }
+        Returns: boolean
+      }
+      set_team_academic_term: {
+        Args: { p_academic_term_id?: string; p_team_id: string }
+        Returns: boolean
+      }
+      update_academic_term: {
+        Args: {
+          p_description?: string
+          p_end_date: string
+          p_name: string
+          p_start_date: string
+          p_term_id: string
+          p_term_type: string
+        }
+        Returns: boolean
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
 }
 
 type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
@@ -967,6 +1100,9 @@ export type CompositeTypes<
 
 export const Constants = {
   core: {
+    Enums: {},
+  },
+  synq: {
     Enums: {},
   },
 } as const
