@@ -1,0 +1,7 @@
+-- Initialize platform schemas
+
+CREATE SCHEMA IF NOT EXISTS core;
+
+CREATE SCHEMA IF NOT EXISTS synq;
+
+CREATE SCHEMA IF NOT EXISTS impaqt;
