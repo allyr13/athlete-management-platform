@@ -23,6 +23,7 @@ import type {
 } from "@repo/supabase/context/organization";
 
 import { TeamSwitcher } from "./team-switcher";
+
 import {
   OrganizationSwitcher,
 } from "./organization-switcher";
@@ -33,6 +34,7 @@ export type WorkspaceNavigationProps = {
   activeOrganizationId: string;
   activeTeamId: string;
   canCreateTeam: boolean;
+  canManage: boolean;
 };
 
 type WorkspaceSidebarProps =
@@ -81,15 +83,6 @@ const workspaceNavigation = [
   },
 ];
 
-const administrationNavigation = [
-  {
-    name: "Settings",
-    href: "/settings",
-    icon: Settings,
-    enabled: false,
-  },
-];
-
 type NavigationItem =
   (typeof workspaceNavigation)[number];
 
@@ -99,6 +92,7 @@ export function WorkspaceSidebar({
   activeOrganizationId,
   activeTeamId,
   canCreateTeam,
+  canManage,
   mobile = false,
   onNavigate,
   onClose,
@@ -123,7 +117,6 @@ export function WorkspaceSidebar({
           className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2.5 text-sm opacity-45"
         >
           <Icon className="h-5 w-5 shrink-0" />
-
           <span>{item.name}</span>
         </div>
       );
@@ -194,7 +187,7 @@ export function WorkspaceSidebar({
         <div className="mt-4 h-1 w-12 rounded-full bg-secondary" />
       </div>
 
-      {/* Integrated team selector */}
+      {/* Team selector */}
       <div className="px-4 pb-6">
         <TeamSwitcher
           teams={teams}
@@ -219,20 +212,27 @@ export function WorkspaceSidebar({
           )}
         </div>
 
-        <div className="my-6 border-t border-primary-foreground/15" />
+        {canManage && (
+          <>
+            <div className="my-6 border-t border-primary-foreground/15" />
 
-        <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-widest opacity-50">
-          Administration
-        </p>
+            <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-widest opacity-50">
+              Administration
+            </p>
 
-        <div className="space-y-1">
-          {administrationNavigation.map(
-            renderNavigationItem
-          )}
-        </div>
+            <div className="space-y-1">
+              {renderNavigationItem({
+                name: "Settings",
+                href: "/settings",
+                icon: Settings,
+                enabled: true,
+              })}
+            </div>
+          </>
+        )}
       </nav>
 
-      {/* Integrated organization selector */}
+      {/* Organization selector */}
       <div className="mt-6 border-t border-primary-foreground/15 p-4">
         <OrganizationSwitcher
           organizations={organizations}

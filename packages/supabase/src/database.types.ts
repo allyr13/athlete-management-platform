@@ -428,6 +428,90 @@ export type Database = {
         }
         Relationships: []
       }
+      staff_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string | null
+          organization_id: string
+          revoked_at: string | null
+          revoked_by: string | null
+          status: string
+          team_id: string
+          team_role: string
+          token_hash: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          organization_id: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          status?: string
+          team_id: string
+          team_role: string
+          token_hash: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          organization_id?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          status?: string
+          team_id?: string
+          team_role?: string
+          token_hash?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_invitations_accepted_by_fkey"
+            columns: ["accepted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_invitations_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_invitations_revoked_by_fkey"
+            columns: ["revoked_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_invitations_team_organization_fk"
+            columns: ["team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
       team_athletes: {
         Row: {
           athlete_id: string
@@ -611,6 +695,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_staff_invitation: { Args: { p_token: string }; Returns: string }
       can_access_athlete: { Args: { p_athlete_id: string }; Returns: boolean }
       can_access_product: {
         Args: { p_product_slug: string; p_team_id: string }
@@ -626,6 +711,10 @@ export type Database = {
         Returns: boolean
       }
       can_coach_team: { Args: { p_team_id: string }; Returns: boolean }
+      can_invite_team_role: {
+        Args: { p_team_id: string; p_team_role: string }
+        Returns: boolean
+      }
       can_manage_product: {
         Args: { p_product_slug: string; p_team_id: string }
         Returns: boolean
@@ -635,6 +724,7 @@ export type Database = {
         Args: { p_team_athlete_id: string }
         Returns: boolean
       }
+      can_manage_team_staff: { Args: { p_team_id: string }; Returns: boolean }
       create_athlete: {
         Args: {
           p_email?: string
@@ -655,6 +745,14 @@ export type Database = {
         }
         Returns: string
       }
+      create_staff_invitation: {
+        Args: { p_email: string; p_team_id: string; p_team_role: string }
+        Returns: {
+          invitation_expires_at: string
+          invitation_id: string
+          invitation_token: string
+        }[]
+      }
       create_team: {
         Args: {
           p_competition_level?: string
@@ -665,6 +763,20 @@ export type Database = {
           p_sport_id: string
         }
         Returns: string
+      }
+      get_team_staff: {
+        Args: { p_team_id: string }
+        Returns: {
+          email: string
+          first_name: string
+          is_active: boolean
+          joined_at: string
+          last_name: string
+          membership_id: string
+          organization_role: string
+          team_role: string
+          user_id: string
+        }[]
       }
       is_organization_admin: {
         Args: { p_organization_id: string }
@@ -680,6 +792,15 @@ export type Database = {
       }
       is_product_supported: {
         Args: { p_product_slug: string; p_sport_id: string }
+        Returns: boolean
+      }
+      remove_team_staff: { Args: { p_membership_id: string }; Returns: boolean }
+      revoke_staff_invitation: {
+        Args: { p_invitation_id: string }
+        Returns: boolean
+      }
+      update_team_staff_role: {
+        Args: { p_membership_id: string; p_new_role: string }
         Returns: boolean
       }
     }

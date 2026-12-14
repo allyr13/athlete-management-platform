@@ -11,6 +11,10 @@ import {
 } from "lucide-react";
 import { createClient } from "@repo/supabase/client";
 
+import {
+  getPostAuthDestination,
+} from "../../lib/invitation-session";
+
 export function LoginForm() {
   const router = useRouter();
 
@@ -51,7 +55,10 @@ export function LoginForm() {
         return;
       }
 
-      router.replace("/dashboard");
+      router.replace(
+        getPostAuthDestination()
+      );
+
       router.refresh();
     } catch {
       setError(

@@ -12,6 +12,11 @@ import {
 } from "lucide-react";
 import { createClient } from "@repo/supabase/client";
 
+import {
+  getPendingInvitation,
+  getPostAuthDestination,
+} from "../../lib/invitation-session";
+
 export function RegisterForm() {
   const router = useRouter();
 
@@ -67,18 +72,38 @@ export function RegisterForm() {
     try {
       const supabase = createClient();
 
-      const { data, error: authError } =
-        await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: {
+        const hasPendingInvitation =
+        Boolean(getPendingInvitation());
+
+        const callbackUrl = new URL(
+        "/auth/callback",
+        window.location.origin
+        );
+
+        if (hasPendingInvitation) {
+        callbackUrl.searchParams.set(
+            "next",
+            "/invite/resume"
+        );
+        }
+
+        const {
+        data,
+        error: authError,
+        } = await supabase.auth.signUp({
+        email: email.trim(),
+
+        password,
+
+        options: {
             data: {
-              first_name: firstName.trim(),
-              last_name: lastName.trim(),
+            first_name: firstName.trim(),
+            last_name: lastName.trim(),
             },
+
             emailRedirectTo:
-                `${window.location.origin}/auth/callback`,
-          },
+            callbackUrl.toString(),
+        },
         });
 
       if (authError) {
@@ -87,9 +112,11 @@ export function RegisterForm() {
       }
 
       if (data.session) {
-        router.replace("/dashboard");
+        router.replace(
+            getPostAuthDestination()
+        );
+
         router.refresh();
-        return;
       }
 
       setIsRegistered(true);

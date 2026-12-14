@@ -33,6 +33,7 @@ export default async function WorkspaceLayout({
     teams,
     canCreateTeam,
     role,
+    permissions,
   } = await requireSynQWorkspace();
 
   const {
@@ -58,6 +59,7 @@ export default async function WorkspaceLayout({
       activeOrganization.id,
     activeTeamId: activeTeam.id,
     canCreateTeam,
+    canManage: permissions.canManage,
   };
 
   return (
@@ -69,13 +71,11 @@ export default async function WorkspaceLayout({
     >
       <div className="flex min-h-dvh bg-background text-foreground">
 
-        {/* Desktop sidebar */}
         <WorkspaceSidebar
           key={`${activeOrganization.id}:${activeTeam.id}`}
           {...navigation}
         />
 
-        {/* Main workspace */}
         <div className="flex min-w-0 flex-1 flex-col">
 
           <WorkspaceHeader
@@ -95,7 +95,6 @@ export default async function WorkspaceLayout({
             navigation={navigation}
           />
 
-          {/* Individual page content */}
           <div className="min-w-0 flex-1">
             {children}
           </div>
