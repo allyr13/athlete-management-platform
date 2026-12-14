@@ -55,7 +55,7 @@ const workspaceNavigation = [
     name: "Roster",
     href: "/roster",
     icon: Users,
-    enabled: false,
+    enabled: true,
   },
   {
     name: "Class schedules",

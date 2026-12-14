@@ -9,12 +9,14 @@
     "./server": "./src/server.ts",
     "./proxy": "./src/proxy.ts",
     "./queries/organizations": "./src/queries/organizations.ts",
+    "./context/organization": "./src/context/organization.ts",
     "./queries/sports": "./src/queries/sports.ts",
     "./queries/teams": "./src/queries/teams.ts",
-    "./queries/products": "./src/queries/products.ts",
-    "./context/organization": "./src/context/organization.ts",
     "./context/team": "./src/context/team.ts",
-    "./context/product": "./src/context/product.ts"
+    "./queries/products": "./src/queries/products.ts",
+    "./context/product": "./src/context/product.ts",
+    "./queries/athletes": "./src/queries/athletes.ts",
+    "./types/athletes": "./src/types/athletes.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit"

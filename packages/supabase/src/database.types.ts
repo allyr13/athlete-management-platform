@@ -696,6 +696,14 @@ export type Database = {
     }
     Functions: {
       accept_staff_invitation: { Args: { p_token: string }; Returns: string }
+      assign_existing_athlete: {
+        Args: {
+          p_athlete_id: string
+          p_jersey_number?: string
+          p_team_id: string
+        }
+        Returns: string
+      }
       can_access_athlete: { Args: { p_athlete_id: string }; Returns: boolean }
       can_access_product: {
         Args: { p_product_slug: string; p_team_id: string }
@@ -711,6 +719,10 @@ export type Database = {
         Returns: boolean
       }
       can_coach_team: { Args: { p_team_id: string }; Returns: boolean }
+      can_edit_athlete_identity: {
+        Args: { p_athlete_id: string }
+        Returns: boolean
+      }
       can_invite_team_role: {
         Args: { p_team_id: string; p_team_role: string }
         Returns: boolean
@@ -797,6 +809,21 @@ export type Database = {
       remove_team_staff: { Args: { p_membership_id: string }; Returns: boolean }
       revoke_staff_invitation: {
         Args: { p_invitation_id: string }
+        Returns: boolean
+      }
+      update_roster_athlete: {
+        Args: {
+          p_email: string
+          p_first_name: string
+          p_jersey_number: string
+          p_last_name: string
+          p_preferred_name: string
+          p_team_athlete_id: string
+        }
+        Returns: boolean
+      }
+      update_roster_status: {
+        Args: { p_roster_status: string; p_team_athlete_id: string }
         Returns: boolean
       }
       update_team_staff_role: {
