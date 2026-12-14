@@ -811,6 +811,14 @@ export type Database = {
         Args: { p_invitation_id: string }
         Returns: boolean
       }
+      set_athlete_positions: {
+        Args: {
+          p_position_ids: string[]
+          p_primary_position_id?: string
+          p_team_athlete_id: string
+        }
+        Returns: boolean
+      }
       update_roster_athlete: {
         Args: {
           p_email: string

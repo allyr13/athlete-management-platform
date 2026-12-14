@@ -14,24 +14,39 @@ import {
   AthleteProfile,
 } from "../../../../components/roster/athlete-profile";
 
-type AthletePageProps = {
+// =========================================================
+// METADATA
+// =========================================================
+
+export const metadata: Metadata = {
+  title: "Athlete Profile | SynQ",
+};
+
+// =========================================================
+// TYPES
+// =========================================================
+
+type AthleteProfilePageProps = {
   params: Promise<{
     athleteId: string;
   }>;
 };
 
+// =========================================================
+// UUID VALIDATION
+// =========================================================
+
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export const metadata: Metadata = {
-  title: "Athlete profile | SynQ",
-  description:
-    "View and manage athlete information.",
-};
+// =========================================================
+// PAGE
+// =========================================================
 
-export default async function AthletePage({
+export default async function AthleteProfilePage({
   params,
-}: AthletePageProps) {
+}: AthleteProfilePageProps) {
+
   const { athleteId } = await params;
 
   if (!UUID_PATTERN.test(athleteId)) {
@@ -41,6 +56,7 @@ export default async function AthletePage({
   const {
     athlete,
     team,
+    availablePositions,
     permissions,
   } = await getSynQRosterAthlete(
     athleteId
@@ -49,14 +65,20 @@ export default async function AthletePage({
   return (
     <main className="mx-auto w-full max-w-400 space-y-6 p-4 sm:p-6 lg:p-8">
 
+      {/* BACK NAVIGATION */}
+
       <Link
         href="/roster"
-        className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+        className="inline-flex items-center gap-2 text-sm font-medium text-primary transition-colors hover:text-primary-hover"
       >
+
         <ArrowLeft className="h-4 w-4" />
 
         Back to roster
+
       </Link>
+
+      {/* ATHLETE PROFILE */}
 
       <AthleteProfile
         athlete={athlete}
@@ -68,6 +90,12 @@ export default async function AthletePage({
         }
         canChangeStatus={
           permissions.canChangeStatus
+        }
+        canManagePositions={
+          permissions.canManagePositions
+        }
+        availablePositions={
+          availablePositions
         }
       />
 
