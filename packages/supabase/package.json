@@ -7,7 +7,14 @@
     ".": "./src/index.ts",
     "./client": "./src/client.ts",
     "./server": "./src/server.ts",
-    "./proxy": "./src/proxy.ts"
+    "./proxy": "./src/proxy.ts",
+    "./queries/organizations": "./src/queries/organizations.ts",
+    "./queries/sports": "./src/queries/sports.ts",
+    "./queries/teams": "./src/queries/teams.ts",
+    "./queries/products": "./src/queries/products.ts",
+    "./context/organization": "./src/context/organization.ts",
+    "./context/team": "./src/context/team.ts",
+    "./context/product": "./src/context/product.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit"

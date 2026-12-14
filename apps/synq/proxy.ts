@@ -1,38 +1,55 @@
-import { NextResponse, type NextRequest } from "next/server";
-import { updateSession } from "@repo/supabase/proxy";
+import {
+  NextResponse,
+  type NextRequest,
+} from "next/server";
 
-export async function proxy(request: NextRequest) {
-  const { user, response } = await updateSession(request);
+import {
+  updateSession,
+} from "@repo/supabase/proxy";
+
+const protectedRoutes = [
+  "/dashboard",
+  "/onboarding",
+  "/organizations",
+  "/teams",
+  "/roster",
+  "/class-schedules",
+  "/availability",
+  "/practice-groups",
+  "/schedule",
+  "/settings",
+  "/access",
+];
+
+export async function proxy(
+  request: NextRequest
+) {
+  const { user, response } =
+    await updateSession(request);
 
   const pathname = request.nextUrl.pathname;
 
-  const protectedRoutes = [
-    "/dashboard",
-    "/onboarding",
-    "/teams",
-    "/roster",
-    "/schedule",
-    "/availability",
-    "/settings",
-  ];
+  const isProtectedRoute =
+    protectedRoutes.some(
+      (route) =>
+        pathname === route ||
+        pathname.startsWith(`${route}/`)
+    );
 
-  const isProtectedRoute = protectedRoutes.some(
-    (route) =>
-      pathname === route ||
-      pathname.startsWith(`${route}/`)
-  );
+  if (isProtectedRoute && !user) {
+    const redirectUrl = request.nextUrl.clone();
 
-  if (!user && isProtectedRoute) {
-    const url = request.nextUrl.clone();
+    redirectUrl.pathname = "/login";
+    redirectUrl.search = "";
 
-    url.pathname = "/login";
-    url.search = "";
+    const redirectResponse =
+      NextResponse.redirect(redirectUrl);
 
-    const redirectResponse = NextResponse.redirect(url);
-
-    response.cookies.getAll().forEach((cookie) => {
-      redirectResponse.cookies.set(cookie);
-    });
+    response.cookies.getAll().forEach(
+      (cookie) => {
+        redirectResponse.cookies.set(cookie);
+      }
+    );
 
     return redirectResponse;
   }
