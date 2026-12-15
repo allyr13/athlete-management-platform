@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useId,
   useRef,
   useState,
 } from "react";
@@ -36,6 +37,10 @@ import {
   ScheduledEventForm,
 } from "./scheduled-event-form";
 
+import {
+  ScheduledEventConflictPreview,
+} from "./scheduled-event-conflict-preview";
+
 
 // =========================================================
 // PROPS
@@ -43,19 +48,12 @@ import {
 
 type EditScheduledEventDialogProps = {
   teamId: string;
-
   teamName: string;
-
   event: ScheduledEvent;
-
   groups: readonly ResolvedPracticeGroup[];
-
   disabled?: boolean;
-
   iconOnly?: boolean;
-
   buttonLabel?: string;
-
   buttonClassName?: string;
 };
 
@@ -75,6 +73,8 @@ export function EditScheduledEventDialog({
   buttonClassName,
 }: EditScheduledEventDialogProps) {
   const router = useRouter();
+
+  const titleId = useId();
 
   const dialogRef =
     useRef<HTMLDialogElement>(null);
@@ -114,6 +114,15 @@ export function EditScheduledEventDialog({
       values
     );
 
+  const conflictPreviewKey = JSON.stringify([
+    teamId,
+    event.id,
+    values.eventDate,
+    values.startTime,
+    values.endTime,
+    [...new Set(values.practiceGroupIds)].sort(),
+  ]);
+
 
   // =======================================================
   // OPEN DIALOG
@@ -132,7 +141,6 @@ export function EditScheduledEventDialog({
 
     setOriginalValues(initialValues);
     setValues(initialValues);
-
     setSubmitError(null);
 
     setFormVersion(
@@ -172,7 +180,6 @@ export function EditScheduledEventDialog({
     dialogRef.current?.close();
 
     setIsOpen(false);
-
     setSubmitError(null);
   }
 
@@ -289,7 +296,7 @@ export function EditScheduledEventDialog({
 
       <dialog
         ref={dialogRef}
-        aria-labelledby={`edit-event-title-${event.id}`}
+        aria-labelledby={titleId}
         onCancel={(dialogEvent) => {
           dialogEvent.preventDefault();
 
@@ -322,7 +329,7 @@ export function EditScheduledEventDialog({
 
                 <div className="min-w-0">
                   <h2
-                    id={`edit-event-title-${event.id}`}
+                    id={titleId}
                     className="text-lg font-semibold text-foreground"
                   >
                     Edit scheduled event
@@ -349,10 +356,17 @@ export function EditScheduledEventDialog({
               </button>
             </header>
 
+            {/* FORM AND CONFLICT PREVIEW */}
 
-            {/* FORM */}
+            <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6">
+              <ScheduledEventConflictPreview
+                key={conflictPreviewKey}
+                teamId={teamId}
+                values={values}
+                scheduledEventId={event.id}
+                disabled={isSubmitting}
+              />
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
               <ScheduledEventForm
                 key={formVersion}
                 mode="edit"

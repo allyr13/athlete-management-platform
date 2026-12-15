@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useId,
   useRef,
   useState,
 } from "react";
@@ -32,6 +33,10 @@ import {
   ScheduledEventForm,
 } from "./scheduled-event-form";
 
+import {
+  ScheduledEventConflictPreview,
+} from "./scheduled-event-conflict-preview";
+
 
 // =========================================================
 // PROPS
@@ -39,23 +44,14 @@ import {
 
 type CreateScheduledEventDialogProps = {
   teamId: string;
-
   teamName: string;
-
   groups: readonly ResolvedPracticeGroup[];
-
   defaultDate: string;
-
   defaultStartTime?: string;
-
   defaultEndTime?: string;
-
   defaultPracticeGroupIds?: readonly string[];
-
   disabled?: boolean;
-
   buttonLabel?: string;
-
   buttonClassName?: string;
 };
 
@@ -77,6 +73,8 @@ export function CreateScheduledEventDialog({
   buttonClassName,
 }: CreateScheduledEventDialogProps) {
   const router = useRouter();
+
+  const titleId = useId();
 
   const dialogRef =
     useRef<HTMLDialogElement>(null);
@@ -147,6 +145,14 @@ export function CreateScheduledEventDialog({
     (group) => group.isActive
   );
 
+  const conflictPreviewKey = JSON.stringify([
+    teamId,
+    values.eventDate,
+    values.startTime,
+    values.endTime,
+    [...new Set(values.practiceGroupIds)].sort(),
+  ]);
+
 
   // =======================================================
   // OPEN DIALOG
@@ -166,7 +172,6 @@ export function CreateScheduledEventDialog({
 
     setOriginalValues(initialValues);
     setValues(initialValues);
-
     setSubmitError(null);
 
     setFormVersion(
@@ -206,7 +211,6 @@ export function CreateScheduledEventDialog({
     dialogRef.current?.close();
 
     setIsOpen(false);
-
     setSubmitError(null);
   }
 
@@ -311,7 +315,7 @@ export function CreateScheduledEventDialog({
 
       <dialog
         ref={dialogRef}
-        aria-labelledby="create-scheduled-event-title"
+        aria-labelledby={titleId}
         onCancel={(event) => {
           event.preventDefault();
 
@@ -344,7 +348,7 @@ export function CreateScheduledEventDialog({
 
                 <div>
                   <h2
-                    id="create-scheduled-event-title"
+                    id={titleId}
                     className="text-lg font-semibold text-foreground"
                   >
                     Create scheduled event
@@ -367,10 +371,16 @@ export function CreateScheduledEventDialog({
               </button>
             </header>
 
+            {/* FORM AND CONFLICT PREVIEW */}
 
-            {/* FORM */}
+            <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6">
+              <ScheduledEventConflictPreview
+                key={conflictPreviewKey}
+                teamId={teamId}
+                values={values}
+                disabled={isSubmitting}
+              />
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
               <ScheduledEventForm
                 key={formVersion}
                 mode="create"
