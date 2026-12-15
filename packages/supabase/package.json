@@ -1,3 +1,4 @@
+
 {
   "name": "@repo/supabase",
   "version": "0.0.0",
@@ -27,7 +28,9 @@
     "./queries/practice-groups": "./src/queries/practice-groups.ts",
     "./types/practice-groups": "./src/types/practice-groups.ts",
     "./queries/scheduled-events": "./src/queries/scheduled-events.ts",
-    "./types/scheduled-events": "./src/types/scheduled-events.ts"
+    "./types/scheduled-events": "./src/types/scheduled-events.ts",
+    "./queries/scheduling-requirements": "./src/queries/scheduling-requirements.ts",
+    "./types/scheduling-requirements": "./src/types/scheduling-requirements.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit"

@@ -1,15 +1,18 @@
+
 import Link from "next/link";
 
 import {
   AlertCircle,
+  ArrowRight,
+  CalendarClock,
   CalendarDays,
   CalendarRange,
   Clock,
   Layers,
+  Settings2,
   ShieldCheck,
+  Sparkles,
   Users,
-  ArrowRight,
-  CalendarClock,
 } from "lucide-react";
 
 import {
@@ -18,29 +21,23 @@ import {
 
 import {
   getSynQScheduledEvents,
-} from "../../../lib/scheduled-events";
+} from "@/lib/scheduled-events";
 
 import {
   formatCalendarWeekRange,
-} from "../../../lib/weekly-calendar";
+} from "@/lib/weekly-calendar";
+
+import {
+  isValidSchedulingDate,
+} from "@/lib/scheduling-conflicts";
 
 import {
   ScheduledEventCalendar,
-} from "../../../components/schedule/scheduled-event-calendar";
-
-
-// =========================================================
-// PAGE METADATA
-// =========================================================
+} from "@/components/schedule/scheduled-event-calendar";
 
 export const metadata = {
   title: "Schedule | SynQ",
 };
-
-
-// =========================================================
-// PAGE PROPS
-// =========================================================
 
 type SchedulePageProps = {
   searchParams: Promise<{
@@ -48,10 +45,11 @@ type SchedulePageProps = {
   }>;
 };
 
-
-// =========================================================
-// SUMMARY CARD
-// =========================================================
+const secondaryButtonClassName =
+  "inline-flex items-center justify-center gap-2 " +
+  "rounded-lg border border-border bg-surface " +
+  "px-3 py-2.5 text-sm font-medium text-foreground " +
+  "transition hover:border-primary/40 hover:text-primary";
 
 function ScheduleSummaryCard({
   label,
@@ -60,14 +58,16 @@ function ScheduleSummaryCard({
   icon: Icon,
 }: {
   label: string;
+
   value: string | number;
+
   description: string;
+
   icon: typeof CalendarDays;
 }) {
   return (
     <div className="min-w-0 rounded-xl border border-border bg-surface p-5 shadow-sm">
       <div className="flex items-start justify-between gap-3">
-
         <div className="min-w-0">
           <p className="text-sm font-medium text-muted">
             {label}
@@ -81,7 +81,6 @@ function ScheduleSummaryCard({
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <Icon className="h-5 w-5" />
         </div>
-
       </div>
 
       <p className="mt-3 text-xs leading-relaxed text-muted">
@@ -91,25 +90,16 @@ function ScheduleSummaryCard({
   );
 }
 
-
-// =========================================================
-// SCHEDULE PAGE
-// =========================================================
-
 export default async function SchedulePage({
   searchParams,
 }: SchedulePageProps) {
   const params = await searchParams;
 
   const referenceDate =
-    typeof params.date === "string"
+    typeof params.date === "string" &&
+    isValidSchedulingDate(params.date)
       ? params.date
       : undefined;
-
-
-  // =======================================================
-  // RETRIEVE SCHEDULE CONTEXT
-  // =======================================================
 
   const context =
     await getSynQScheduledEvents(
@@ -134,16 +124,12 @@ export default async function SchedulePage({
     eventsWithUnresolvedGroups,
   } = context;
 
-
-  // =======================================================
-  // WEEKLY SUMMARY
-  // =======================================================
-
-  const scheduledGroupIds = new Set(
-    events.flatMap(
-      (event) => event.practiceGroupIds
-    )
-  );
+  const scheduledGroupIds =
+    new Set(
+      events.flatMap(
+        (event) => event.practiceGroupIds
+      )
+    );
 
   const participantCoverage =
     currentRoster.length > 0
@@ -166,22 +152,18 @@ export default async function SchedulePage({
       week.endDate
     );
 
-
-  // =======================================================
-  // RENDER
-  // =======================================================
+  const generateHref =
+    `/schedule/generate?date=${encodeURIComponent(
+      week.startDate
+    )}`;
 
   return (
     <main className="mx-auto w-full min-w-0 max-w-[1600px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
 
-      {/* ===============================================
-          PAGE HEADER
-      =============================================== */}
+      {/* PAGE HEADER */}
 
       <header className="flex flex-wrap items-start justify-between gap-4">
-
         <div className="min-w-0">
-
           <div className="mb-2 flex items-center gap-2 text-sm font-medium text-primary">
             <CalendarRange className="h-4 w-4" />
 
@@ -203,41 +185,55 @@ export default async function SchedulePage({
           <p className="mt-2 text-xs text-muted">
             {team.name} · {organization.name}
           </p>
-
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-
           <Link
             href="/availability"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3 py-2.5 text-sm font-medium text-foreground transition hover:border-primary/40 hover:text-primary"
+            className={secondaryButtonClassName}
           >
             <CalendarClock className="h-4 w-4" />
 
-            View availability
+            Availability
           </Link>
 
           <Link
             href="/practice-groups"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3 py-2.5 text-sm font-medium text-foreground transition hover:border-primary/40 hover:text-primary"
+            className={secondaryButtonClassName}
           >
             <Layers className="h-4 w-4" />
 
             Practice groups
           </Link>
 
-        </div>
+          {permissions.canManage && (
+            <>
+              <Link
+                href="/schedule/requirements"
+                className={secondaryButtonClassName}
+              >
+                <Settings2 className="h-4 w-4" />
 
+                Requirements
+              </Link>
+
+              <Link
+                href={generateHref}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+              >
+                <Sparkles className="h-4 w-4" />
+
+                Generate schedule
+              </Link>
+            </>
+          )}
+        </div>
       </header>
 
-
-      {/* ===============================================
-          READ-ONLY NOTICE
-      =============================================== */}
+      {/* READ-ONLY NOTICE */}
 
       {!permissions.canManage && (
         <div className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4">
-
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-muted" />
 
           <div>
@@ -248,22 +244,16 @@ export default async function SchedulePage({
             <p className="mt-1 text-xs leading-relaxed text-muted">
               You can view the team schedule, but
               your current permissions do not allow
-              you to create, edit, or delete events.
+              you to create, edit, delete, or publish events.
             </p>
           </div>
-
         </div>
       )}
 
-
-      {/* ===============================================
-          WEEKLY SUMMARY
-      =============================================== */}
+      {/* WEEKLY SUMMARY */}
 
       <section className="space-y-3">
-
         <div className="flex flex-wrap items-center justify-between gap-2">
-
           <h2 className="text-sm font-semibold text-foreground">
             Weekly overview
           </h2>
@@ -271,11 +261,9 @@ export default async function SchedulePage({
           <span className="text-xs text-muted">
             {weekLabel}
           </span>
-
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-
           <ScheduleSummaryCard
             label="Scheduled events"
             value={summary.totalEvents}
@@ -315,22 +303,15 @@ export default async function SchedulePage({
             }
             icon={Layers}
           />
-
         </div>
-
       </section>
 
-
-      {/* ===============================================
-          PRACTICE GROUP REQUIREMENTS
-      =============================================== */}
+      {/* PRACTICE GROUP REQUIREMENTS */}
 
       {activeGroups.length === 0 &&
         permissions.canManage && (
           <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-warning/30 bg-warning/5 p-5">
-
             <div className="flex min-w-0 items-start gap-3">
-
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-warning/10 text-warning">
                 <Layers className="h-5 w-5" />
               </div>
@@ -346,7 +327,6 @@ export default async function SchedulePage({
                   team activities.
                 </p>
               </div>
-
             </div>
 
             <Link
@@ -357,20 +337,15 @@ export default async function SchedulePage({
 
               <ArrowRight className="h-4 w-4" />
             </Link>
-
           </section>
         )}
 
-
-      {/* ===============================================
-          EMPTY GROUP NOTICE
-      =============================================== */}
+      {/* EMPTY GROUP NOTICE */}
 
       {activeGroups.length > 0 &&
         schedulableGroups.length === 0 &&
         permissions.canManage && (
           <section className="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/5 p-4">
-
             <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
 
             <div>
@@ -379,10 +354,8 @@ export default async function SchedulePage({
               </p>
 
               <p className="mt-1 text-xs leading-relaxed text-muted">
-                Events can still be created, but
-                participant counts will remain empty
-                until athletes are assigned to their
-                practice groups.
+                Assign athletes to practice groups
+                before using automatic scheduling.
               </p>
 
               <Link
@@ -394,30 +367,22 @@ export default async function SchedulePage({
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-
           </section>
         )}
 
-
-      {/* ===============================================
-          SCHEDULE WARNINGS
-      =============================================== */}
+      {/* SCHEDULE WARNINGS */}
 
       {hasScheduleWarnings && (
         <section className="rounded-xl border border-warning/30 bg-warning/5 p-4">
-
           <div className="flex items-start gap-3">
-
             <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
 
             <div className="min-w-0 flex-1">
-
               <h2 className="text-sm font-semibold text-foreground">
                 Schedule requires attention
               </h2>
 
               <div className="mt-2 space-y-1.5 text-sm text-muted">
-
                 {eventsWithoutParticipants.length > 0 && (
                   <p>
                     {eventsWithoutParticipants.length}{" "}
@@ -447,25 +412,18 @@ export default async function SchedulePage({
                     unavailable practice groups.
                   </p>
                 )}
-
               </div>
 
               <p className="mt-2 text-xs text-muted">
                 Select the affected events in the
                 calendar to review their assignments.
               </p>
-
             </div>
-
           </div>
-
         </section>
       )}
 
-
-      {/* ===============================================
-          WEEKLY SCHEDULING CALENDAR
-      =============================================== */}
+      {/* WEEKLY CALENDAR */}
 
       <ScheduledEventCalendar
         key={team.id}
@@ -479,37 +437,37 @@ export default async function SchedulePage({
         canManage={permissions.canManage}
       />
 
-
-      {/* ===============================================
-          SCHEDULING INFORMATION
-      =============================================== */}
+      {/* SCHEDULING INFORMATION */}
 
       <section className="rounded-xl border border-border bg-surface p-5">
-
         <div className="flex items-start gap-3">
-
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <CalendarClock className="h-5 w-5" />
           </div>
 
           <div className="min-w-0 flex-1">
-
             <h2 className="text-sm font-semibold text-foreground">
-              Manual scheduling
+              Manual and automatic scheduling
             </h2>
 
             <p className="mt-1 text-sm leading-relaxed text-muted">
-              Scheduled events are independent of
-              academic term boundaries. You can
-              schedule activities throughout the year.
+              Create events manually or generate an
+              entire weekly schedule using recurring
+              scheduling requirements.
             </p>
 
             <p className="mt-2 text-xs leading-relaxed text-muted">
-              Participant counts reflect current
-              practice group membership. Academic
-              conflicts, athlete availability conflicts,
-              and overlapping participant conflicts
-              are not automatically checked yet.
+              Automatic scheduling considers academic
+              commitments, athlete availability, and
+              overlapping participant conflicts.
+              Existing events are preserved when a
+              generated schedule is published.
+            </p>
+
+            <p className="mt-2 text-xs leading-relaxed text-muted">
+              Participant counts reflect current practice
+              group membership. Review the calendar when
+              athlete schedules or assignments change.
             </p>
 
             {academicTerm && (
@@ -521,20 +479,13 @@ export default async function SchedulePage({
                 </span>
               </p>
             )}
-
           </div>
-
         </div>
-
       </section>
 
-
-      {/* ===============================================
-          PAGE FOOTER
-      =============================================== */}
+      {/* PAGE FOOTER */}
 
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
-
         <p className="text-xs text-muted">
           {team.name} · {organization.name}
         </p>
@@ -542,9 +493,7 @@ export default async function SchedulePage({
         <p className="text-xs text-muted">
           All event times use {organization.timezone}.
         </p>
-
       </footer>
-
     </main>
   );
 }
