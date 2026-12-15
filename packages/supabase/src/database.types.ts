@@ -888,6 +888,70 @@ export type Database = {
         }
         Relationships: []
       }
+      athlete_availability: {
+        Row: {
+          availability_type: string
+          created_at: string
+          day_of_week: number | null
+          description: string | null
+          effective_end_date: string
+          effective_start_date: string
+          end_time: string | null
+          id: string
+          is_active: boolean
+          is_all_day: boolean
+          organization_id: string
+          priority: number
+          recurrence_type: string
+          start_time: string | null
+          team_athlete_id: string
+          team_id: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          availability_type?: string
+          created_at?: string
+          day_of_week?: number | null
+          description?: string | null
+          effective_end_date: string
+          effective_start_date: string
+          end_time?: string | null
+          id?: string
+          is_active?: boolean
+          is_all_day?: boolean
+          organization_id: string
+          priority?: number
+          recurrence_type?: string
+          start_time?: string | null
+          team_athlete_id: string
+          team_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          availability_type?: string
+          created_at?: string
+          day_of_week?: number | null
+          description?: string | null
+          effective_end_date?: string
+          effective_start_date?: string
+          end_time?: string | null
+          id?: string
+          is_active?: boolean
+          is_all_day?: boolean
+          organization_id?: string
+          priority?: number
+          recurrence_type?: string
+          start_time?: string | null
+          team_athlete_id?: string
+          team_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       athlete_classes: {
         Row: {
           academic_term_id: string
@@ -1039,6 +1103,10 @@ export type Database = {
         Args: { p_organization_id: string }
         Returns: boolean
       }
+      can_manage_athlete_availability: {
+        Args: { p_team_id: string }
+        Returns: boolean
+      }
       can_manage_class_schedules: {
         Args: { p_team_id: string }
         Returns: boolean
@@ -1058,6 +1126,23 @@ export type Database = {
         }
         Returns: string
       }
+      create_athlete_availability: {
+        Args: {
+          p_availability_type: string
+          p_days_of_week: number[]
+          p_description: string
+          p_effective_end_date: string
+          p_effective_start_date: string
+          p_end_time: string
+          p_is_all_day: boolean
+          p_priority: number
+          p_recurrence_type: string
+          p_start_time: string
+          p_team_athlete_id: string
+          p_title: string
+        }
+        Returns: string[]
+      }
       create_athlete_class: {
         Args: {
           p_academic_term_id: string
@@ -1070,6 +1155,10 @@ export type Database = {
         }
         Returns: string
       }
+      delete_athlete_availability: {
+        Args: { p_availability_id: string }
+        Returns: boolean
+      }
       delete_athlete_class: {
         Args: { p_academic_term_id: string; p_class_id: string }
         Returns: boolean
@@ -1080,6 +1169,10 @@ export type Database = {
       }
       set_academic_term_archived: {
         Args: { p_is_archived: boolean; p_term_id: string }
+        Returns: boolean
+      }
+      set_athlete_availability_active: {
+        Args: { p_availability_id: string; p_is_active: boolean }
         Returns: boolean
       }
       set_team_academic_term: {
@@ -1097,6 +1190,23 @@ export type Database = {
         }
         Returns: boolean
       }
+      update_athlete_availability: {
+        Args: {
+          p_availability_id: string
+          p_availability_type: string
+          p_day_of_week: number
+          p_description: string
+          p_effective_end_date: string
+          p_effective_start_date: string
+          p_end_time: string
+          p_is_all_day: boolean
+          p_priority: number
+          p_recurrence_type: string
+          p_start_time: string
+          p_title: string
+        }
+        Returns: boolean
+      }
       update_athlete_class: {
         Args: {
           p_academic_term_id: string
@@ -1108,6 +1218,22 @@ export type Database = {
           p_notes: string
         }
         Returns: boolean
+      }
+      validate_athlete_availability_rule: {
+        Args: {
+          p_availability_type: string
+          p_day_of_week: number
+          p_description: string
+          p_effective_end_date: string
+          p_effective_start_date: string
+          p_end_time: string
+          p_is_all_day: boolean
+          p_priority: number
+          p_recurrence_type: string
+          p_start_time: string
+          p_title: string
+        }
+        Returns: undefined
       }
       validate_class_meetings: {
         Args: {

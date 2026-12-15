@@ -92,7 +92,7 @@ const workspaceNavigation: NavigationItem[] = [
     name: "Availability",
     href: "/availability",
     icon: Clock,
-    enabled: false,
+    enabled: true,
   },
   {
     name: "Practice groups",

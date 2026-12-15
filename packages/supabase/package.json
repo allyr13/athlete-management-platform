@@ -2,7 +2,6 @@
   "name": "@repo/supabase",
   "version": "0.0.0",
   "private": true,
-  "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./client": "./src/client.ts",
@@ -22,7 +21,9 @@
     "./queries/team-term-settings": "./src/queries/team-term-settings.ts",
     "./types/team-term-settings": "./src/types/team-term-settings.ts",
     "./queries/class-schedules": "./src/queries/class-schedules.ts",
-    "./types/class-schedules": "./src/types/class-schedules.ts"
+    "./types/class-schedules": "./src/types/class-schedules.ts",
+    "./queries/athlete-availability": "./src/queries/athlete-availability.ts",
+    "./types/athlete-availability": "./src/types/athlete-availability.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit"
