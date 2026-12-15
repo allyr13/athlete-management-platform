@@ -25,7 +25,9 @@
     "./queries/athlete-availability": "./src/queries/athlete-availability.ts",
     "./types/athlete-availability": "./src/types/athlete-availability.ts",
     "./queries/practice-groups": "./src/queries/practice-groups.ts",
-    "./types/practice-groups": "./src/types/practice-groups.ts"
+    "./types/practice-groups": "./src/types/practice-groups.ts",
+    "./queries/scheduled-events": "./src/queries/scheduled-events.ts",
+    "./types/scheduled-events": "./src/types/scheduled-events.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit"

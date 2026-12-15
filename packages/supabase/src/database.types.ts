@@ -1157,6 +1157,92 @@ export type Database = {
         }
         Relationships: []
       }
+      scheduled_event_groups: {
+        Row: {
+          created_at: string
+          organization_id: string
+          practice_group_id: string
+          scheduled_event_id: string
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          organization_id: string
+          practice_group_id: string
+          scheduled_event_id: string
+          team_id: string
+        }
+        Update: {
+          created_at?: string
+          organization_id?: string
+          practice_group_id?: string
+          scheduled_event_id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scheduled_event_groups_event_fk"
+            columns: ["scheduled_event_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "scheduled_events"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+          {
+            foreignKeyName: "scheduled_event_groups_group_fk"
+            columns: ["practice_group_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "practice_groups"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+        ]
+      }
+      scheduled_events: {
+        Row: {
+          created_at: string
+          end_time: string
+          event_date: string
+          event_type: string
+          id: string
+          location: string | null
+          notes: string | null
+          organization_id: string
+          start_time: string
+          team_id: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          end_time: string
+          event_date: string
+          event_type?: string
+          id?: string
+          location?: string | null
+          notes?: string | null
+          organization_id: string
+          start_time: string
+          team_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          end_time?: string
+          event_date?: string
+          event_type?: string
+          id?: string
+          location?: string | null
+          notes?: string | null
+          organization_id?: string
+          start_time?: string
+          team_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       team_term_settings: {
         Row: {
           academic_term_id: string | null
@@ -1202,6 +1288,10 @@ export type Database = {
         Args: { p_organization_id: string }
         Returns: boolean
       }
+      can_access_scheduled_events: {
+        Args: { p_team_id: string }
+        Returns: boolean
+      }
       can_manage_academic_terms: {
         Args: { p_organization_id: string }
         Returns: boolean
@@ -1215,6 +1305,10 @@ export type Database = {
         Returns: boolean
       }
       can_manage_practice_groups: {
+        Args: { p_team_id: string }
+        Returns: boolean
+      }
+      can_manage_scheduled_events: {
         Args: { p_team_id: string }
         Returns: boolean
       }
@@ -1275,6 +1369,21 @@ export type Database = {
         }
         Returns: string
       }
+      create_scheduled_event: {
+        Args: {
+          p_end_time: string
+          p_event_date: string
+          p_event_type: string
+          p_location?: string
+          p_notes?: string
+          p_organization_id: string
+          p_practice_group_ids: string[]
+          p_start_time: string
+          p_team_id: string
+          p_title: string
+        }
+        Returns: string
+      }
       delete_athlete_availability: {
         Args: { p_availability_id: string }
         Returns: boolean
@@ -1286,6 +1395,10 @@ export type Database = {
       delete_practice_group: {
         Args: { p_practice_group_id: string }
         Returns: boolean
+      }
+      delete_scheduled_event: {
+        Args: { p_scheduled_event_id: string; p_team_id: string }
+        Returns: string
       }
       insert_class_meetings: {
         Args: { p_athlete_class_id: string; p_meetings: Json }
@@ -1368,6 +1481,21 @@ export type Database = {
         }
         Returns: boolean
       }
+      update_scheduled_event: {
+        Args: {
+          p_end_time: string
+          p_event_date: string
+          p_event_type: string
+          p_location?: string
+          p_notes?: string
+          p_practice_group_ids: string[]
+          p_scheduled_event_id: string
+          p_start_time: string
+          p_team_id: string
+          p_title: string
+        }
+        Returns: string
+      }
       validate_athlete_availability_rule: {
         Args: {
           p_availability_type: string
@@ -1403,6 +1531,14 @@ export type Database = {
           p_position_ids: string[]
           p_sort_order: number
           p_team_athlete_ids: string[]
+          p_team_id: string
+        }
+        Returns: undefined
+      }
+      validate_scheduled_event_groups: {
+        Args: {
+          p_organization_id: string
+          p_practice_group_ids: string[]
           p_team_id: string
         }
         Returns: undefined

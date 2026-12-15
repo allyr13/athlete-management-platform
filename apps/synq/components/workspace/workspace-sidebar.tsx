@@ -104,7 +104,7 @@ const workspaceNavigation: NavigationItem[] = [
     name: "Schedule",
     href: "/schedule",
     icon: CalendarDays,
-    enabled: false,
+    enabled: true,
   },
 ];
 
