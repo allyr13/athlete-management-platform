@@ -65,6 +65,12 @@ type TeamAvailabilityHeatmapProps = {
 
   positions: TeamAvailabilityPositionOption[];
 
+  practiceGroups?: {
+    id: string;
+    name: string;
+    athleteIds: string[];
+  }[];
+
   academicTerm?: {
     name: string;
     startDate: string;
@@ -304,6 +310,7 @@ export function TeamAvailabilityHeatmap({
   meetings,
   availability,
   positions,
+  practiceGroups = [],
   academicTerm = null,
   today,
   timezone,
@@ -319,6 +326,8 @@ export function TeamAvailabilityHeatmap({
   ] = useState(
     () => getCalendarWeekStart(today)
   );
+
+  const [selectedGroupId, setSelectedGroupId] = useState("");
 
   const [
     selectedPositionIds,
@@ -394,16 +403,22 @@ export function TeamAvailabilityHeatmap({
   // FILTERED ATHLETES
   // =======================================================
 
+  const selectedGroup = practiceGroups.find(
+    (group) => group.id === selectedGroupId
+  );
+
+  const groupAthletes = useMemo(() => {
+    if (!selectedGroupId) return athletes;
+    const ids = new Set(selectedGroup?.athleteIds ?? []);
+    return athletes.filter((athlete) => ids.has(athlete.id));
+  }, [athletes, selectedGroupId, selectedGroup]);
+
   const selectedAthletes = useMemo(
-    () =>
-      filterAvailabilityAthletesByPositions(
-        athletes,
-        selectedPositionIds
-      ),
-    [
-      athletes,
-      selectedPositionIds,
-    ]
+    () => filterAvailabilityAthletesByPositions(
+      groupAthletes,
+      selectedPositionIds
+    ),
+    [groupAthletes, selectedPositionIds]
   );
 
 
@@ -756,7 +771,7 @@ export function TeamAvailabilityHeatmap({
 
               <p className="mt-1 text-xs text-muted">
 
-                Filter by one or more roster positions.
+                Filter by practice group and roster positions.
 
               </p>
 
@@ -772,6 +787,31 @@ export function TeamAvailabilityHeatmap({
           </span>
 
         </div>
+
+        <label className="block space-y-2">
+          <span className="block text-xs font-medium text-muted">
+            Practice group
+          </span>
+          <select
+            value={selectedGroupId}
+            onChange={(event) => {
+              setSelectedGroupId(event.target.value);
+              setSelectedPositionIds([]);
+              setSelectedCellId(null);
+            }}
+            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground sm:max-w-sm"
+          >
+            <option value="">Entire team ({athletes.length})</option>
+            {selectedGroupId && !selectedGroup && (
+              <option value={selectedGroupId}>Group no longer available</option>
+            )}
+            {practiceGroups.map((group) => (
+              <option key={group.id} value={group.id}>
+                {group.name} ({group.athleteIds.length})
+              </option>
+            ))}
+          </select>
+        </label>
 
         <div
           role="group"
@@ -797,7 +837,7 @@ export function TeamAvailabilityHeatmap({
             `}
           >
 
-            Full team ({athletes.length})
+            All positions ({groupAthletes.length})
 
           </button>
 
@@ -834,7 +874,9 @@ export function TeamAvailabilityHeatmap({
 
                 {" ("}
 
-                {position.athleteCount}
+                {filterAvailabilityAthletesByPositions(
+                  groupAthletes, [position.positionId]
+                ).length}
 
                 {")"}
 
@@ -846,7 +888,7 @@ export function TeamAvailabilityHeatmap({
 
         <p className="border-t border-border pt-3 text-xs leading-relaxed text-muted">
 
-          Athletes matching any selected position
+          Within the selected group, athletes matching any selected position
           are included. Athletes with multiple
           positions are counted only once.
 
@@ -1158,15 +1200,18 @@ export function TeamAvailabilityHeatmap({
           <p className="mt-2 max-w-md text-sm text-muted">
 
             Add athletes to the current roster
-            or adjust the selected position filters.
+            or adjust the practice group and position filters.
 
           </p>
 
-          {selectedPositionIds.length > 0 && (
+          {(selectedPositionIds.length > 0 || selectedGroupId) && (
 
             <button
               type="button"
-              onClick={clearPositions}
+              onClick={() => {
+                setSelectedGroupId("");
+                clearPositions();
+              }}
               className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
             >
 

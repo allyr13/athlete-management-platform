@@ -23,7 +23,9 @@
     "./queries/class-schedules": "./src/queries/class-schedules.ts",
     "./types/class-schedules": "./src/types/class-schedules.ts",
     "./queries/athlete-availability": "./src/queries/athlete-availability.ts",
-    "./types/athlete-availability": "./src/types/athlete-availability.ts"
+    "./types/athlete-availability": "./src/types/athlete-availability.ts",
+    "./queries/practice-groups": "./src/queries/practice-groups.ts",
+    "./types/practice-groups": "./src/types/practice-groups.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit"

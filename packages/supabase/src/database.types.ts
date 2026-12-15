@@ -1054,6 +1054,109 @@ export type Database = {
           },
         ]
       }
+      practice_group_members: {
+        Row: {
+          created_at: string
+          organization_id: string
+          practice_group_id: string
+          team_athlete_id: string
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          organization_id: string
+          practice_group_id: string
+          team_athlete_id: string
+          team_id: string
+        }
+        Update: {
+          created_at?: string
+          organization_id?: string
+          practice_group_id?: string
+          team_athlete_id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practice_group_members_group_fk"
+            columns: ["practice_group_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "practice_groups"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+        ]
+      }
+      practice_group_positions: {
+        Row: {
+          created_at: string
+          position_id: string
+          practice_group_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          position_id: string
+          practice_group_id: string
+        }
+        Update: {
+          created_at?: string
+          position_id?: string
+          practice_group_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practice_group_positions_group_fk"
+            columns: ["practice_group_id"]
+            isOneToOne: false
+            referencedRelation: "practice_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      practice_groups: {
+        Row: {
+          color: string
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          membership_type: string
+          name: string
+          organization_id: string
+          sort_order: number
+          team_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          membership_type?: string
+          name: string
+          organization_id: string
+          sort_order?: number
+          team_id: string
+          updated_at?: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          membership_type?: string
+          name?: string
+          organization_id?: string
+          sort_order?: number
+          team_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       team_term_settings: {
         Row: {
           academic_term_id: string | null
@@ -1111,6 +1214,10 @@ export type Database = {
         Args: { p_team_id: string }
         Returns: boolean
       }
+      can_manage_practice_groups: {
+        Args: { p_team_id: string }
+        Returns: boolean
+      }
       can_manage_team_term_settings: {
         Args: { p_team_id: string }
         Returns: boolean
@@ -1155,6 +1262,19 @@ export type Database = {
         }
         Returns: string
       }
+      create_practice_group: {
+        Args: {
+          p_color: string
+          p_description: string
+          p_membership_type: string
+          p_name: string
+          p_position_ids: string[]
+          p_sort_order: number
+          p_team_athlete_ids: string[]
+          p_team_id: string
+        }
+        Returns: string
+      }
       delete_athlete_availability: {
         Args: { p_availability_id: string }
         Returns: boolean
@@ -1163,8 +1283,20 @@ export type Database = {
         Args: { p_academic_term_id: string; p_class_id: string }
         Returns: boolean
       }
+      delete_practice_group: {
+        Args: { p_practice_group_id: string }
+        Returns: boolean
+      }
       insert_class_meetings: {
         Args: { p_athlete_class_id: string; p_meetings: Json }
+        Returns: undefined
+      }
+      replace_practice_group_assignments: {
+        Args: {
+          p_position_ids: string[]
+          p_practice_group_id: string
+          p_team_athlete_ids: string[]
+        }
         Returns: undefined
       }
       set_academic_term_archived: {
@@ -1173,6 +1305,10 @@ export type Database = {
       }
       set_athlete_availability_active: {
         Args: { p_availability_id: string; p_is_active: boolean }
+        Returns: boolean
+      }
+      set_practice_group_active: {
+        Args: { p_is_active: boolean; p_practice_group_id: string }
         Returns: boolean
       }
       set_team_academic_term: {
@@ -1219,6 +1355,19 @@ export type Database = {
         }
         Returns: boolean
       }
+      update_practice_group: {
+        Args: {
+          p_color: string
+          p_description: string
+          p_membership_type: string
+          p_name: string
+          p_position_ids: string[]
+          p_practice_group_id: string
+          p_sort_order: number
+          p_team_athlete_ids: string[]
+        }
+        Returns: boolean
+      }
       validate_athlete_availability_rule: {
         Args: {
           p_availability_type: string
@@ -1241,6 +1390,20 @@ export type Database = {
           p_meetings: Json
           p_term_end_date: string
           p_term_start_date: string
+        }
+        Returns: undefined
+      }
+      validate_practice_group_input: {
+        Args: {
+          p_color: string
+          p_description: string
+          p_membership_type: string
+          p_name: string
+          p_organization_id: string
+          p_position_ids: string[]
+          p_sort_order: number
+          p_team_athlete_ids: string[]
+          p_team_id: string
         }
         Returns: undefined
       }

@@ -98,7 +98,7 @@ const workspaceNavigation: NavigationItem[] = [
     name: "Practice groups",
     href: "/practice-groups",
     icon: Layers,
-    enabled: false,
+    enabled: true,
   },
   {
     name: "Schedule",

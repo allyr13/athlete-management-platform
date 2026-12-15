@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { getSynQPracticeGroups } from "../../../lib/practice-groups";
+
 import Link from "next/link";
 
 import {
@@ -83,9 +85,11 @@ export default async function AvailabilityPage() {
   const [
     availabilityContext,
     teamAvailabilityContext,
+    practiceGroupContext,
   ] = await Promise.all([
     getSynQAvailability(),
     getSynQTeamAvailability(),
+    getSynQPracticeGroups(),
   ]);
 
   const {
@@ -105,6 +109,14 @@ export default async function AvailabilityPage() {
     enabledAvailability,
     positions,
   } = teamAvailabilityContext;
+
+  const heatmapAthleteIds = new Set(heatmapAthletes.map((athlete) => athlete.id));
+  const practiceGroups = practiceGroupContext.activeGroups.map((group) => ({
+    id: group.id,
+    name: group.name,
+    athleteIds: [...new Set(group.athletes.map((athlete) => athlete.id))]
+      .filter((id) => heatmapAthleteIds.has(id)),
+  }));
 
 
   // =======================================================
@@ -454,6 +466,7 @@ export default async function AvailabilityPage() {
                 meetings={calendarMeetings}
                 availability={enabledAvailability}
                 positions={positions}
+                practiceGroups={practiceGroups}
                 academicTerm={
                   academicTerm
                     ? {
