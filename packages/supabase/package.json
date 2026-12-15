@@ -20,7 +20,9 @@
     "./queries/academic-terms": "./src/queries/academic-terms.ts",
     "./types/academic-terms": "./src/types/academic-terms.ts",
     "./queries/team-term-settings": "./src/queries/team-term-settings.ts",
-    "./types/team-term-settings": "./src/types/team-term-settings.ts"
+    "./types/team-term-settings": "./src/types/team-term-settings.ts",
+    "./queries/class-schedules": "./src/queries/class-schedules.ts",
+    "./types/class-schedules": "./src/types/class-schedules.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit"

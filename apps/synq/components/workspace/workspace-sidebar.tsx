@@ -13,6 +13,7 @@ import {
   Settings,
   X,
   CalendarRange,
+  type LucideIcon,
 } from "lucide-react";
 
 import type {
@@ -28,6 +29,11 @@ import { TeamSwitcher } from "./team-switcher";
 import {
   OrganizationSwitcher,
 } from "./organization-switcher";
+
+
+// =========================================================
+// TYPES
+// =========================================================
 
 export type WorkspaceNavigationProps = {
   organizations: OrganizationMembership[];
@@ -45,7 +51,19 @@ type WorkspaceSidebarProps =
     onClose?: () => void;
   };
 
-const workspaceNavigation = [
+type NavigationItem = {
+  name: string;
+  href: string;
+  icon: LucideIcon;
+  enabled: boolean;
+};
+
+
+// =========================================================
+// WORKSPACE NAVIGATION
+// =========================================================
+
+const workspaceNavigation: NavigationItem[] = [
   {
     name: "Dashboard",
     href: "/dashboard",
@@ -59,7 +77,7 @@ const workspaceNavigation = [
     enabled: true,
   },
   {
-    label: "Academic Terms",
+    name: "Academic Terms",
     href: "/academic-terms",
     icon: CalendarRange,
     enabled: true,
@@ -68,7 +86,7 @@ const workspaceNavigation = [
     name: "Class schedules",
     href: "/class-schedules",
     icon: GraduationCap,
-    enabled: false,
+    enabled: true,
   },
   {
     name: "Availability",
@@ -90,8 +108,10 @@ const workspaceNavigation = [
   },
 ];
 
-type NavigationItem =
-  (typeof workspaceNavigation)[number];
+
+// =========================================================
+// WORKSPACE SIDEBAR
+// =========================================================
 
 export function WorkspaceSidebar({
   organizations,
@@ -105,6 +125,11 @@ export function WorkspaceSidebar({
   onClose,
 }: WorkspaceSidebarProps) {
   const pathname = usePathname();
+
+
+  // =======================================================
+  // NAVIGATION ITEM
+  // =======================================================
 
   function renderNavigationItem(
     item: NavigationItem
@@ -124,6 +149,7 @@ export function WorkspaceSidebar({
           className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2.5 text-sm opacity-45"
         >
           <Icon className="h-5 w-5 shrink-0" />
+
           <span>{item.name}</span>
         </div>
       );
@@ -156,6 +182,11 @@ export function WorkspaceSidebar({
     );
   }
 
+
+  // =======================================================
+  // RENDER
+  // =======================================================
+
   return (
     <aside
       className={`flex-col overflow-y-auto bg-primary text-primary-foreground ${
@@ -164,7 +195,9 @@ export function WorkspaceSidebar({
           : "sticky top-0 hidden h-dvh w-64 shrink-0 lg:flex"
       }`}
     >
-      {/* SynQ branding */}
+
+      {/* SYNQ BRANDING */}
+
       <div className="px-6 pb-6 pt-7">
         <div className="flex items-center justify-between gap-3">
           <Link
@@ -194,7 +227,9 @@ export function WorkspaceSidebar({
         <div className="mt-4 h-1 w-12 rounded-full bg-secondary" />
       </div>
 
-      {/* Team selector */}
+
+      {/* TEAM SELECTOR */}
+
       <div className="px-4 pb-6">
         <TeamSwitcher
           teams={teams}
@@ -204,7 +239,9 @@ export function WorkspaceSidebar({
         />
       </div>
 
-      {/* Main navigation */}
+
+      {/* MAIN NAVIGATION */}
+
       <nav
         aria-label="Workspace navigation"
         className="flex-1 px-4"
@@ -218,6 +255,9 @@ export function WorkspaceSidebar({
             renderNavigationItem
           )}
         </div>
+
+
+        {/* ADMINISTRATION */}
 
         {canManage && (
           <>
@@ -239,7 +279,9 @@ export function WorkspaceSidebar({
         )}
       </nav>
 
-      {/* Organization selector */}
+
+      {/* ORGANIZATION SELECTOR */}
+
       <div className="mt-6 border-t border-primary-foreground/15 p-4">
         <OrganizationSwitcher
           organizations={organizations}

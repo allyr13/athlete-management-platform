@@ -1,4 +1,7 @@
+import Link from "next/link";
+
 import {
+  ArrowRight,
   UserRound,
   Users,
   BookOpen,
@@ -107,12 +110,6 @@ function InformationField({
 // =========================================================
 
 const futureModules = [
-  {
-    name: "Class schedules",
-    description:
-      "Manage academic classes and recurring semester schedules.",
-    icon: BookOpen,
-  },
   {
     name: "Availability",
     description:
@@ -444,6 +441,30 @@ export function AthleteProfile({
         </h2>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+          <Link
+            href={`/class-schedules/${athlete.id}`}
+            className="group rounded-xl border border-border bg-surface p-4 transition hover:border-primary hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                <BookOpen className="h-5 w-5" />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-semibold">
+                  Class schedules
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-muted">
+                  Manage academic classes and recurring semester schedules.
+                </p>
+                <span className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-primary">
+                  View class schedule
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                </span>
+              </div>
+            </div>
+          </Link>
 
           {futureModules.map(
             (module) => {

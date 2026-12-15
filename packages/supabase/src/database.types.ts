@@ -888,6 +888,108 @@ export type Database = {
         }
         Relationships: []
       }
+      athlete_classes: {
+        Row: {
+          academic_term_id: string
+          course_code: string | null
+          course_name: string
+          created_at: string
+          delivery_mode: string
+          id: string
+          notes: string | null
+          organization_id: string
+          team_athlete_id: string
+          team_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          academic_term_id: string
+          course_code?: string | null
+          course_name: string
+          created_at?: string
+          delivery_mode?: string
+          id?: string
+          notes?: string | null
+          organization_id: string
+          team_athlete_id: string
+          team_id: string
+          updated_at?: string
+        }
+        Update: {
+          academic_term_id?: string
+          course_code?: string | null
+          course_name?: string
+          created_at?: string
+          delivery_mode?: string
+          id?: string
+          notes?: string | null
+          organization_id?: string
+          team_athlete_id?: string
+          team_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "athlete_classes_term_fk"
+            columns: ["academic_term_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "academic_terms"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
+      class_meetings: {
+        Row: {
+          athlete_class_id: string
+          created_at: string
+          day_of_week: number
+          effective_end_date: string
+          effective_start_date: string
+          end_time: string
+          id: string
+          location: string | null
+          meeting_type: string
+          start_time: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          athlete_class_id: string
+          created_at?: string
+          day_of_week: number
+          effective_end_date: string
+          effective_start_date: string
+          end_time: string
+          id?: string
+          location?: string | null
+          meeting_type?: string
+          start_time: string
+          updated_at?: string
+        }
+        Update: {
+          athlete_class_id?: string
+          created_at?: string
+          day_of_week?: number
+          effective_end_date?: string
+          effective_start_date?: string
+          end_time?: string
+          id?: string
+          location?: string | null
+          meeting_type?: string
+          start_time?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_meetings_class_fk"
+            columns: ["athlete_class_id"]
+            isOneToOne: false
+            referencedRelation: "athlete_classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       team_term_settings: {
         Row: {
           academic_term_id: string | null
@@ -937,6 +1039,10 @@ export type Database = {
         Args: { p_organization_id: string }
         Returns: boolean
       }
+      can_manage_class_schedules: {
+        Args: { p_team_id: string }
+        Returns: boolean
+      }
       can_manage_team_term_settings: {
         Args: { p_team_id: string }
         Returns: boolean
@@ -951,6 +1057,26 @@ export type Database = {
           p_term_type: string
         }
         Returns: string
+      }
+      create_athlete_class: {
+        Args: {
+          p_academic_term_id: string
+          p_course_code: string
+          p_course_name: string
+          p_delivery_mode: string
+          p_meetings: Json
+          p_notes: string
+          p_team_athlete_id: string
+        }
+        Returns: string
+      }
+      delete_athlete_class: {
+        Args: { p_academic_term_id: string; p_class_id: string }
+        Returns: boolean
+      }
+      insert_class_meetings: {
+        Args: { p_athlete_class_id: string; p_meetings: Json }
+        Returns: undefined
       }
       set_academic_term_archived: {
         Args: { p_is_archived: boolean; p_term_id: string }
@@ -970,6 +1096,27 @@ export type Database = {
           p_term_type: string
         }
         Returns: boolean
+      }
+      update_athlete_class: {
+        Args: {
+          p_academic_term_id: string
+          p_class_id: string
+          p_course_code: string
+          p_course_name: string
+          p_delivery_mode: string
+          p_meetings: Json
+          p_notes: string
+        }
+        Returns: boolean
+      }
+      validate_class_meetings: {
+        Args: {
+          p_delivery_mode: string
+          p_meetings: Json
+          p_term_end_date: string
+          p_term_start_date: string
+        }
+        Returns: undefined
       }
     }
     Enums: {
